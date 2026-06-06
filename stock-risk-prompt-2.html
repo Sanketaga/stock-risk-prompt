@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stock Risk KO Report Prompt</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=IBM+Plex+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0c0f;
+    --surface: #111318;
+    --border: #1e2330;
+    --accent: #e8c547;
+    --accent2: #4fffb0;
+    --accent3: #ff6b6b;
+    --text: #e4e8f0;
+    --muted: #5a6070;
+    --tag-bg: #161b26;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'IBM Plex Mono', monospace;
+    min-height: 100vh;
+    padding: 36px 20px 60px;
+  }
+
+  .page { max-width: 860px; margin: 0 auto; }
+
+  /* HEADER */
+  .header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 28px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 24px;
+  }
+  .badge {
+    font-family: 'Syne', sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    color: var(--accent);
+    text-transform: uppercase;
+    background: rgba(232,197,71,0.08);
+    border: 1px solid rgba(232,197,71,0.25);
+    border-radius: 4px;
+    padding: 4px 10px;
+    display: inline-block;
+    margin-bottom: 10px;
+  }
+  h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(22px, 5vw, 36px);
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -0.5px;
+  }
+  h1 span { color: var(--accent); }
+  .subtitle { margin-top: 6px; font-size: 11px; color: var(--muted); letter-spacing: 1px; }
+
+  .header-copy-btn {
+    flex-shrink: 0;
+    background: var(--accent);
+    color: #000;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 12px;
+    letter-spacing: 1px;
+    border: none;
+    border-radius: 6px;
+    padding: 10px 18px;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+    text-transform: uppercase;
+    margin-top: 20px;
+  }
+  .header-copy-btn:hover { background: #f5d55a; transform: translateY(-1px); }
+  .header-copy-btn:active { transform: translateY(0); }
+
+  /* ── STOCK INPUT BAR ── */
+  .stock-bar {
+    background: var(--surface);
+    border: 1px solid var(--accent);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 28px;
+    position: relative;
+  }
+  .stock-bar::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2), transparent);
+    border-radius: 12px 12px 0 0;
+  }
+  .stock-bar-label {
+    font-family: 'Syne', sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .stock-bar-label::after {
+    content: 'TYPE STOCK → GET PERSONALISED PROMPT';
+    font-size: 9px;
+    color: var(--muted);
+    letter-spacing: 2px;
+  }
+  .stock-input-row {
+    display: flex;
+    gap: 10px;
+    align-items: stretch;
+  }
+  .stock-input-wrap {
+    flex: 1;
+    position: relative;
+  }
+  .stock-ticker-prefix {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 13px;
+    color: var(--accent);
+    font-weight: 500;
+    pointer-events: none;
+    user-select: none;
+  }
+  #stockInput {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 14px;
+    padding: 13px 14px 13px 36px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    letter-spacing: 0.5px;
+  }
+  #stockInput::placeholder { color: var(--muted); font-size: 12px; }
+  #stockInput:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(232,197,71,0.1);
+  }
+  .stock-copy-btn {
+    background: var(--accent);
+    color: #000;
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 12px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    border: none;
+    border-radius: 8px;
+    padding: 13px 22px;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .stock-copy-btn:hover { background: #f5d55a; transform: translateY(-1px); }
+  .stock-copy-btn:active { transform: translateY(0); }
+  .stock-copy-btn svg { flex-shrink: 0; }
+
+  /* live preview pill */
+  .preview-pill {
+    margin-top: 10px;
+    font-size: 11px;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 18px;
+    transition: color 0.2s;
+  }
+  .preview-pill.active { color: var(--accent2); }
+  .preview-pill .pill-stock {
+    background: rgba(79,255,176,0.1);
+    border: 1px solid rgba(79,255,176,0.25);
+    border-radius: 4px;
+    padding: 1px 8px;
+    font-weight: 500;
+    color: var(--accent2);
+  }
+
+  /* SECTIONS GRID */
+  .sections-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+  .section-chip {
+    background: var(--tag-bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    color: var(--text);
+    transition: border-color 0.2s;
+  }
+  .section-chip:hover { border-color: var(--accent); }
+  .dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+  .dot-yellow { background: var(--accent); }
+  .dot-green  { background: var(--accent2); }
+  .dot-red    { background: var(--accent3); }
+
+  /* PROMPT BOX */
+  .prompt-label {
+    font-family: 'Syne', sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 10px;
+    margin-top: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .prompt-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 28px 28px 22px;
+    position: relative;
+    line-height: 1.85;
+    font-size: 13px;
+    color: #c8d0df;
+  }
+  .prompt-box::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2), transparent);
+    border-radius: 10px 10px 0 0;
+  }
+
+  /* highlighted company name inside prompt */
+  #inlineStockName {
+    background: rgba(232,197,71,0.15);
+    border: 1px solid rgba(232,197,71,0.4);
+    border-radius: 4px;
+    padding: 1px 6px;
+    color: var(--accent);
+    font-weight: 600;
+    transition: background 0.3s;
+  }
+
+  .k  { color: var(--accent); font-weight: 500; }
+  .v  { color: var(--accent2); }
+  .c  { color: var(--muted); font-style: italic; }
+  .b  { color: var(--accent3); }
+  .section-header {
+    display: block;
+    margin-top: 16px;
+    margin-bottom: 4px;
+    font-family: 'Syne', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  /* TIPS */
+  .tips {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 10px;
+    margin-top: 28px;
+  }
+  .tip {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 16px;
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .tip strong {
+    display: block;
+    font-family: 'Syne', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+
+  .footer {
+    margin-top: 36px;
+    font-size: 10px;
+    color: var(--muted);
+    text-align: center;
+    letter-spacing: 1px;
+  }
+
+  /* TOAST */
+  #toast {
+    position: fixed;
+    bottom: 30px; right: 30px;
+    background: var(--accent2);
+    color: #000;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 12px;
+    padding: 10px 20px;
+    border-radius: 6px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s;
+    z-index: 99;
+  }
+  #toast.show { opacity: 1; }
+
+  /* MANUAL OVERLAY */
+  #manualOverlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.85);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .manual-box {
+    background: var(--surface);
+    border: 1px solid var(--accent);
+    border-radius: 12px;
+    padding: 24px;
+    width: 100%;
+    max-width: 640px;
+  }
+  .manual-box h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 6px;
+    letter-spacing: 1px;
+  }
+  .manual-box p { font-size: 11px; color: var(--muted); margin-bottom: 10px; }
+  .manual-box textarea {
+    width: 100%; height: 220px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    padding: 12px;
+    resize: none;
+  }
+  .manual-close {
+    margin-top: 12px;
+    background: var(--accent);
+    color: #000;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 12px;
+    border: none;
+    border-radius: 6px;
+    padding: 8px 18px;
+    cursor: pointer;
+  }
+
+  @media (max-width: 520px) {
+    .stock-input-row { flex-direction: column; }
+    .stock-copy-btn { justify-content: center; }
+    .header { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div>
+      <div class="badge">Prompt Engineering</div>
+      <h1>Full <span>Risk KO</span> Report<br>Stock Analysis Prompt</h1>
+      <p class="subtitle">// COMPREHENSIVE · STRUCTURED · READY TO USE</p>
+    </div>
+    <button class="header-copy-btn" onclick="doCopy()">⎘ Copy Generic</button>
+  </div>
+
+  <!-- ── STOCK INPUT BAR ── -->
+  <div class="stock-bar">
+    <div class="stock-bar-label">⚡ Try It Live</div>
+    <div class="stock-input-row">
+      <div class="stock-input-wrap">
+        <span class="stock-ticker-prefix">$</span>
+        <input
+          id="stockInput"
+          type="text"
+          placeholder='e.g.  Reliance Industries / RELIANCE.NS  or  Apple / AAPL'
+          oninput="onStockInput()"
+          onkeydown="if(event.key==='Enter') stockCopy()"
+          autocomplete="off"
+          spellcheck="false"
+        />
+      </div>
+      <button class="stock-copy-btn" onclick="stockCopy()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+        Copy for This Stock
+      </button>
+    </div>
+    <div class="preview-pill" id="previewPill">
+      ← enter a company name to personalise your prompt
+    </div>
+  </div>
+
+  <!-- SECTION CHIPS -->
+  <div class="sections-grid">
+    <div class="section-chip"><span class="dot dot-yellow"></span>Risk Score + Key Numbers</div>
+    <div class="section-chip"><span class="dot dot-yellow"></span>Full Risk KO Report</div>
+    <div class="section-chip"><span class="dot dot-yellow"></span>Assessment Matrix</div>
+    <div class="section-chip"><span class="dot dot-green"></span>Valuation Premium</div>
+    <div class="section-chip"><span class="dot dot-green"></span>Retail Growth</div>
+    <div class="section-chip"><span class="dot dot-green"></span>Digital &amp; Financial Health</div>
+    <div class="section-chip"><span class="dot dot-green"></span>O2C &amp; Upstream Growth</div>
+    <div class="section-chip"><span class="dot dot-red"></span>Financial Trends Quarterly</div>
+    <div class="section-chip"><span class="dot dot-red"></span>Early Catalyst Risk</div>
+    <div class="section-chip"><span class="dot dot-red"></span>Composite Risk Score</div>
+    <div class="section-chip"><span class="dot dot-yellow"></span>Market Cap · PE TTM · ROE</div>
+    <div class="section-chip"><span class="dot dot-yellow"></span>Promoter Holding</div>
+  </div>
+
+  <!-- PROMPT PREVIEW -->
+  <p class="prompt-label">// Prompt Preview</p>
+  <div class="prompt-box" id="promptContent">
+
+<span class="c"># FULL RISK KO REPORT — STOCK DEEP DIVE</span>
+
+<span class="v">Act as a senior equity research analyst and risk intelligence specialist.</span>
+Conduct a <span class="k">comprehensive RISK KO REPORT</span> for the stock/company: <span id="inlineStockName">[INSERT COMPANY NAME / TICKER]</span>
+
+<span class="section-header v">── 1. RISK SCORE + KEY NUMBER PRICE ──</span>
+• Calculate an overall <span class="k">Risk Score (0–100)</span> with sub-scores for: Market Risk, Business Risk, Financial Risk, Regulatory Risk, and Valuation Risk.
+• List <span class="k">Key Number Prices</span>: Current Market Price, 52-Week High/Low, Support &amp; Resistance Levels, Fair Value Estimate, and Stop-Loss Price Zone.
+
+<span class="section-header v">── 2. FULL RISK KO REPORT ──</span>
+Provide a structured KO (Knock-Out) Risk Report covering:
+• <span class="k">KO Risk #1</span> – Primary Existential/Business Risk
+• <span class="k">KO Risk #2</span> – Regulatory &amp; Compliance KO Risk
+• <span class="k">KO Risk #3</span> – Financial Leverage &amp; Liquidity KO Risk
+• <span class="k">KO Risk #4</span> – Competitive Disruption KO Risk
+• <span class="k">KO Risk #5</span> – Macroeconomic &amp; Sector KO Risk
+For each KO Risk: Severity (High/Med/Low), Probability (%), and Mitigation outlook.
+
+<span class="section-header v">── 3. ASSESSMENT MATRIX &amp; VALUATION ──</span>
+Present a <span class="k">Risk-Return Assessment Matrix</span> (2x2 grid: Risk vs Reward) placing this stock.
+Then provide <span class="k">Valuation Analysis</span>:
+• <span class="k">Valuation Premium/Discount</span> vs sector peers
+• <span class="k">PE Ratio (TTM)</span>, Forward PE, PB Ratio, EV/EBITDA
+• <span class="k">Market Cap</span> (Large/Mid/Small Cap classification)
+• DCF fair value vs current price (% premium or discount)
+• <span class="k">ROE (Return on Equity)</span> — trailing 3 years trend
+
+<span class="section-header v">── 4. GROWTH VECTORS ──</span>
+Analyze the following growth segments separately:
+• <span class="k">Retail Growth</span> — Same-store sales growth, footprint expansion, channel mix
+• <span class="k">Digital Growth</span> — Digital revenue %, e-commerce CAGR, app/platform metrics
+• <span class="k">Financial Health Growth</span> — D/E ratio trend, Interest Coverage, Free Cash Flow growth
+• <span class="k">O2C (Order-to-Cash) Growth</span> — Working capital efficiency, DSO, receivables health
+• <span class="k">Upstream Growth</span> — Raw material sourcing risks, supplier concentration, margin impact
+Rate each vector: <span class="b">Strong / Moderate / Weak / At Risk</span>
+
+<span class="section-header v">── 5. FINANCIAL TRENDS — QUARTERLY ──</span>
+Provide last <span class="k">4–6 quarters</span> trend analysis:
+• Revenue QoQ &amp; YoY growth
+• EBITDA margin expansion/compression
+• PAT (Net Profit) trend
+• Gross Margin trend
+• Debt levels quarter-over-quarter
+Flag any <span class="b">RED FLAGS</span> or <span class="b">GREEN SIGNALS</span> from the quarterly data.
+
+<span class="section-header v">── 6. EARLY CATALYST RISK ──</span>
+Identify <span class="k">Early Warning Signals</span> and <span class="k">Upcoming Catalysts</span>:
+• Insider selling / <span class="k">Promoter Holding</span> % (current + last 4 quarters trend — increasing or decreasing?)
+• Pledging of promoter shares (%)
+• Institutional (FII/DII) buying or selling trend
+• Upcoming events: Earnings, AGM, regulatory decisions, debt maturity
+• Technical signals: RSI, MACD, Volume anomalies
+
+<span class="section-header v">── 7. COMPOSITE RISK SCORE (FINAL) ──</span>
+Deliver a <span class="k">Composite Risk Score</span> out of 100, broken into:
+| Dimension            | Weight | Score |
+|----------------------|--------|-------|
+| Business Risk        | 25%    | /25   |
+| Financial Risk       | 25%    | /25   |
+| Valuation Risk       | 20%    | /20   |
+| Management Risk      | 15%    | /15   |
+| Macro/Sector Risk    | 15%    | /15   |
+| <span class="k">COMPOSITE TOTAL</span>    | 100%   | /100  |
+
+Final verdict: <span class="b">INVEST / WATCH / AVOID</span> — with one-line rationale.
+
+<span class="section-header v">── FORMAT INSTRUCTIONS ──</span>
+<span class="c"># Output in clean sections with headers. Use tables where applicable.
+# Be data-driven. Cite specific numbers, ratios, percentages.
+# If real-time data is unavailable, state assumptions clearly.
+# End with a one-paragraph Executive Summary of the overall risk posture.</span>
+  </div>
+
+  <!-- TIPS -->
+  <div class="tips">
+    <div class="tip">
+      <strong>Type &amp; Copy</strong>
+      Enter any stock name above and hit "Copy for This Stock" — the company name auto-fills into the prompt.
+    </div>
+    <div class="tip">
+      <strong>Best With</strong>
+      Use with Claude, GPT-4o, or Gemini. Enable web search for real-time financials (promoter holding, quarterly data).
+    </div>
+    <div class="tip">
+      <strong>Indian Stocks</strong>
+      Append "NSE/BSE listed" for promoter &amp; FII/DII data. e.g. "Reliance Industries / RELIANCE.NS"
+    </div>
+    <div class="tip">
+      <strong>Iterate Sections</strong>
+      Ask follow-up: "Now go deeper on Section 4 — Digital Growth only" for granular analysis.
+    </div>
+  </div>
+
+  <p class="footer">// RISK KO REPORT PROMPT · FOR ANY STOCK · TYPE · COPY · ANALYSE</p>
+</div>
+
+<!-- TOAST -->
+<div id="toast">✓ Prompt copied!</div>
+
+<!-- MANUAL COPY OVERLAY -->
+<div id="manualOverlay">
+  <div class="manual-box">
+    <h3>⎘ COPY THE PROMPT</h3>
+    <p>Auto-copy is blocked here. Select all text below and press Ctrl+C / Cmd+C to copy.</p>
+    <textarea id="manualTa" readonly onclick="this.select();this.setSelectionRange(0,this.value.length);"></textarea>
+    <br><button class="manual-close" onclick="closeManual()">✕ Close</button>
+  </div>
+</div>
+
+<script>
+const PLACEHOLDER = '[INSERT COMPANY NAME / TICKER]';
+
+const BASE_PROMPT = `# FULL RISK KO REPORT — STOCK DEEP DIVE
+
+Act as a senior equity research analyst and risk intelligence specialist.
+Conduct a comprehensive RISK KO REPORT for the stock/company: {{COMPANY}}
+
+── 1. RISK SCORE + KEY NUMBER PRICE ──
+• Calculate an overall Risk Score (0–100) with sub-scores for: Market Risk, Business Risk, Financial Risk, Regulatory Risk, and Valuation Risk.
+• List Key Number Prices: Current Market Price, 52-Week High/Low, Support & Resistance Levels, Fair Value Estimate, and Stop-Loss Price Zone.
+
+── 2. FULL RISK KO REPORT ──
+Provide a structured KO (Knock-Out) Risk Report covering:
+• KO Risk #1 – Primary Existential/Business Risk
+• KO Risk #2 – Regulatory & Compliance KO Risk
+• KO Risk #3 – Financial Leverage & Liquidity KO Risk
+• KO Risk #4 – Competitive Disruption KO Risk
+• KO Risk #5 – Macroeconomic & Sector KO Risk
+For each KO Risk: Severity (High/Med/Low), Probability (%), and Mitigation outlook.
+
+── 3. ASSESSMENT MATRIX & VALUATION ──
+Present a Risk-Return Assessment Matrix (2x2 grid: Risk vs Reward) placing this stock.
+Then provide Valuation Analysis:
+• Valuation Premium/Discount vs sector peers
+• PE Ratio (TTM), Forward PE, PB Ratio, EV/EBITDA
+• Market Cap (Large/Mid/Small Cap classification)
+• DCF fair value vs current price (% premium or discount)
+• ROE (Return on Equity) — trailing 3 years trend
+
+── 4. GROWTH VECTORS ──
+Analyze the following growth segments separately:
+• Retail Growth — Same-store sales growth, footprint expansion, channel mix
+• Digital Growth — Digital revenue %, e-commerce CAGR, app/platform metrics
+• Financial Health Growth — D/E ratio trend, Interest Coverage, Free Cash Flow growth
+• O2C (Order-to-Cash) Growth — Working capital efficiency, DSO, receivables health
+• Upstream Growth — Raw material sourcing risks, supplier concentration, margin impact
+Rate each vector: Strong / Moderate / Weak / At Risk
+
+── 5. FINANCIAL TRENDS — QUARTERLY ──
+Provide last 4–6 quarters trend analysis:
+• Revenue QoQ & YoY growth
+• EBITDA margin expansion/compression
+• PAT (Net Profit) trend
+• Gross Margin trend
+• Debt levels quarter-over-quarter
+Flag any RED FLAGS or GREEN SIGNALS from the quarterly data.
+
+── 6. EARLY CATALYST RISK ──
+Identify Early Warning Signals and Upcoming Catalysts:
+• Insider selling / Promoter Holding % (current + last 4 quarters trend — increasing or decreasing?)
+• Pledging of promoter shares (%)
+• Institutional (FII/DII) buying or selling trend
+• Upcoming events: Earnings, AGM, regulatory decisions, debt maturity
+• Technical signals: RSI, MACD, Volume anomalies
+
+── 7. COMPOSITE RISK SCORE (FINAL) ──
+Deliver a Composite Risk Score out of 100, broken into:
+| Dimension            | Weight | Score |
+|----------------------|--------|-------|
+| Business Risk        | 25%    | /25   |
+| Financial Risk       | 25%    | /25   |
+| Valuation Risk       | 20%    | /20   |
+| Management Risk      | 15%    | /15   |
+| Macro/Sector Risk    | 15%    | /15   |
+| COMPOSITE TOTAL      | 100%   | /100  |
+
+Final verdict: INVEST / WATCH / AVOID — with one-line rationale.
+
+── FORMAT INSTRUCTIONS ──
+# Output in clean sections with headers. Use tables where applicable.
+# Be data-driven. Cite specific numbers, ratios, percentages.
+# If real-time data is unavailable, state assumptions clearly.
+# End with a one-paragraph Executive Summary of the overall risk posture.`;
+
+function getCompany() {
+  return document.getElementById('stockInput').value.trim() || PLACEHOLDER;
+}
+
+function buildPrompt() {
+  return BASE_PROMPT.replace('{{COMPANY}}', getCompany());
+}
+
+/* live update inline preview + pill */
+function onStockInput() {
+  const val = document.getElementById('stockInput').value.trim();
+  const nameEl = document.getElementById('inlineStockName');
+  const pill   = document.getElementById('previewPill');
+
+  if (val) {
+    nameEl.textContent = val;
+    pill.innerHTML = `Prompt ready for <span class="pill-stock">${val}</span> — click Copy for This Stock ↑`;
+    pill.classList.add('active');
+  } else {
+    nameEl.textContent = PLACEHOLDER;
+    pill.innerHTML = '← enter a company name to personalise your prompt';
+    pill.classList.remove('active');
+  }
+}
+
+/* copy with 3-layer fallback */
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+function execCopy(text) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.setAttribute('readonly', '');
+  ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;pointer-events:none;';
+  document.body.appendChild(ta);
+  ta.focus(); ta.select();
+  ta.setSelectionRange(0, ta.value.length);
+  let ok = false;
+  try { ok = document.execCommand('copy'); } catch(e) {}
+  document.body.removeChild(ta);
+  return ok;
+}
+
+function openManual(text) {
+  const overlay = document.getElementById('manualOverlay');
+  overlay.style.display = 'flex';
+  const ta = document.getElementById('manualTa');
+  ta.value = text;
+  ta.focus(); ta.select();
+  ta.setSelectionRange(0, ta.value.length);
+}
+
+function closeManual() {
+  document.getElementById('manualOverlay').style.display = 'none';
+}
+
+function tryCopy(text, label) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text)
+      .then(() => showToast(label))
+      .catch(() => {
+        if (!execCopy(text)) openManual(text);
+        else showToast(label);
+      });
+    return;
+  }
+  if (!execCopy(text)) openManual(text);
+  else showToast(label);
+}
+
+/* "Copy for This Stock" button */
+function stockCopy() {
+  const company = document.getElementById('stockInput').value.trim();
+  if (!company) {
+    document.getElementById('stockInput').focus();
+    showToast('⚠ Enter a stock name first!');
+    return;
+  }
+  tryCopy(buildPrompt(), `✓ Copied for ${company}!`);
+}
+
+/* generic header copy button */
+function doCopy() {
+  tryCopy(buildPrompt(), '✓ Prompt copied!');
+}
+</script>
+</body>
+</html>
